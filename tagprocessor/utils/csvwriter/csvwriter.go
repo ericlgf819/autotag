@@ -5,8 +5,8 @@ import (
 	"os"
 )
 
-func (simpleWriter *SimpleCSVWriter) SetDelimiter(delimeter int32) {
-	simpleWriter.delimiter = delimeter
+func (simpleWriter *SimpleCSVWriter) SetDelimiter(delimiter int32) {
+	simpleWriter.delimiter = delimiter
 }
 
 func (simpleWriter *SimpleCSVWriter) GetDelimiter() int32 {
@@ -17,17 +17,17 @@ func (simpleWriter *SimpleCSVWriter) WriteFile(path string, content [][]string) 
 	simpleWriter.setDefaultDelimiterIfNil()
 
 	file, err := createFileIfNotExist(path)
-	if nil != err {
+	if err != nil {
 		return err
 	}
+	defer file.Close()
 
 	err = simpleWriter.writeAll(content, file)
-	if nil != err {
+	if err != nil {
 		return err
 	}
 
-	closeErr := file.Close()
-	return closeErr
+	return nil
 }
 
 func (simpleWriter *SimpleCSVWriter) writeAll(content [][]string, file *os.File) error {
@@ -35,11 +35,14 @@ func (simpleWriter *SimpleCSVWriter) writeAll(content [][]string, file *os.File)
 	csvWriter.Comma = simpleWriter.GetDelimiter()
 
 	err := csvWriter.WriteAll(content)
-	if nil != err {
+	if err != nil {
 		return err
 	}
 
 	csvWriter.Flush()
+	if err := csvWriter.Error(); err != nil {
+		return err
+	}
 	return nil
 }
 
@@ -47,8 +50,8 @@ func createFileIfNotExist(path string) (*os.File, error) {
 	return os.OpenFile(path, os.O_RDWR|os.O_TRUNC|os.O_CREATE, 0o644)
 }
 
-func (simpleReader *SimpleCSVWriter) setDefaultDelimiterIfNil() {
-	if simpleReader.delimiter == 0 {
-		simpleReader.delimiter = ','
+func (simpleWriter *SimpleCSVWriter) setDefaultDelimiterIfNil() {
+	if simpleWriter.delimiter == 0 {
+		simpleWriter.delimiter = ','
 	}
 }

@@ -5,8 +5,8 @@ import (
 	"os"
 )
 
-func (simpleReader *SimpleCSVReader) SetDelimiter(delimeter int32) {
-	simpleReader.delimiter = delimeter
+func (simpleReader *SimpleCSVReader) SetDelimiter(delimiter int32) {
+	simpleReader.delimiter = delimiter
 }
 
 func (simpleReader *SimpleCSVReader) GetDelimiter() int32 {

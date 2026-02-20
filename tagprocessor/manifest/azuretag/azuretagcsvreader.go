@@ -19,33 +19,30 @@ func (azReader *AzureTagCSVDecoratorReader) ReadFile(path string) (map[string]st
 	tagValueColumnName := tagrules.TagValueName
 
 	fileCsvTableContent, err := getCsvfileInTable(path, azReader.getCSVReader())
+	if err != nil {
+		return nil, err
+	}
 
-	if err != validateFileHasContent(fileCsvTableContent, err) {
+	if err := validateFileHasContent(fileCsvTableContent); err != nil {
 		return nil, err
 	}
 
 	tagKeyColumnIndex, err := findTargetColumnIndex(tagKeyColumnName, fileCsvTableContent[0])
-
 	if err != nil {
 		return nil, err
 	}
 
 	tagValueColumnIndex, err := findTargetColumnIndex(tagValueColumnName, fileCsvTableContent[0])
-
 	if err != nil {
 		return nil, err
 	}
 
-	tagDicionary := createDictionaryByTable(tagKeyColumnIndex, tagValueColumnIndex, fileCsvTableContent[1:])
+	tagDictionary := createDictionaryByTable(tagKeyColumnIndex, tagValueColumnIndex, fileCsvTableContent[1:])
 
-	return tagDicionary, nil
+	return tagDictionary, nil
 }
 
-func validateFileHasContent(content [][]string, err error) error {
-	if err != nil {
-		return err
-	}
-
+func validateFileHasContent(content [][]string) error {
 	if len(content) == 0 {
 		return errors.New("no content")
 	}

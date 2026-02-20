@@ -1,6 +1,10 @@
 package parser
 
-import "github.com/ericlgf819/autotag/tagprocessor"
+import (
+	"errors"
+
+	"github.com/ericlgf819/autotag/tagprocessor"
+)
 
 func (parser *AzureCSVParser) Init(reader ManifestReader) {
 	parser.manifestReader = reader
@@ -18,6 +22,10 @@ func (parser *AzureCSVParser) LookupTag(columnsAndValues []tagprocessor.ColumnVa
 		if keyColumnNames[pair.Column] {
 			compoundKeyName += pair.Value + "|"
 		}
+	}
+
+	if compoundKeyName == "" {
+		return "", errors.New("no matching key columns found")
 	}
 
 	return parser.getManifestReader().Get(compoundKeyName)

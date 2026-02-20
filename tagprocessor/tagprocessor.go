@@ -11,12 +11,12 @@ func (processor *TagProcessor) Init(reader ContentReader, writer ContentWriter, 
 
 func (processor *TagProcessor) Process(inputFilePath string, outputFilePath string) error {
 	contentTable, err := processor.reader.ReadFile(inputFilePath)
-	if nil != err {
+	if err != nil {
 		return err
 	}
 
 	err = checkContentTableEmpty(contentTable)
-	if nil != err {
+	if err != nil {
 		return err
 	}
 
@@ -28,8 +28,7 @@ func (processor *TagProcessor) Process(inputFilePath string, outputFilePath stri
 	colValPairs := convertArrayRowToColumnValuePairs(headerRow, contentRows)
 
 	outputContent, err = processor.buildOutputContent(colValPairs, contentRows, outputContent)
-
-	if nil != err {
+	if err != nil {
 		return err
 	}
 
@@ -72,7 +71,7 @@ func (processor *TagProcessor) buildOutputContent(colValPairs [][]ColumnValuePai
 
 	for index, colValPair := range colValPairs {
 		tagVal, err = processor.parser.LookupTag(colValPair)
-		if nil != err {
+		if err != nil {
 			return nil, err
 		}
 
